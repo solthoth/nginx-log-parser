@@ -1,0 +1,38 @@
+name: Build and Test
+run-name: ${{ github.actor }} is building nginx-log-parser
+on: [push,pull_request]
+permissions:
+    contents: read
+jobs:
+    build:
+        runs-on: ubuntu-latest
+        steps:
+          - uses: actions/checkout@v4
+          - name: Setup Go
+            uses: actions/setup-go@v5
+            with:
+              go-version-file: go.mod
+              check-latest: false
+          - run: go version
+          - name: Install dependencies 
+            run: |
+              go get .
+          - name: Build
+            run: go build -v ./...
+          - name: Test
+            run: go test -coverprofile=./cover.out -covermode=atomic -coverpkg=./... ./...
+          - name: check test coverage
+            uses: vladopajic/go-test-coverage@v2
+            with:
+                profile: cover.out
+                local-prefix: github.com/solthoth/nginx-log-parser
+                threshold-file: 0
+                threshold-package: 80
+                threshold-total: 80
+          - name: Security Scanner
+            uses: securego/gosec@master
+            env:
+              GOFLAGS: "-buildvcs=false"
+            with:
+                args: ./...
+    
