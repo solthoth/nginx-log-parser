@@ -1,19 +1,46 @@
 # Nginx Log Parser
 
-Simple program that takes in an input file as a parameter, and spits out the following results:
+Simple Go-lang program that takes in an input file (nginx log) as a parameter.
 
-* Number of `Success` status codes
-* Number of `Client Error` status codes
-* Number of `Server Error` status codes
-* Total amount of data transfered
-* Number of request per unique path.
+## Getting Started
+
+This program is largely self contained. 
+
+### Prerequisits
+
+* Docker Desktop (or some sort of container daemon)
+* Visual Studio Code (or similar)
+* * DevContainer Extension
+
+### Development
+
+* Open in devcontainer
+* Done (all tools provided by devcontainer)
+
+### Testing
+
+```zsh
+go test ./...
+```
+
+### Executing
+
+```zsh
+go run main.go -input=access.log
+```
 
 ## Requirements
 
 1. The program should take in as a command line argument the file name
 1. The program should work with any log file that matches the specified format
+1. The program should output the following results:
+    1. Number of `Success` status codes
+    1. Number of `Client Error` status codes
+    1. Number of `Server Error` status codes
+    1. Total amount of data transfered
+    1. Number of request per unique path.
 
-### Log Format
+**Log Format**
 
 ```JSON
 {
@@ -28,7 +55,7 @@ Simple program that takes in an input file as a parameter, and spits out the fol
 }
 ```
 
-# Results
+### Results
 
 Using the sample `access.log` file, analysis showed traffic reaching three distinct paths with varying HTTP methods (GET and HEAD). Out of a total of 51,462 web requests, only 34% were successful. No immediate pattern was found to explain the high client failure rate, though it is possible that a server-side rate limit was causing excess requests to be redirected to 404 responses.
 
