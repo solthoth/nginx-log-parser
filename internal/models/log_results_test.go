@@ -11,10 +11,10 @@ type LogResultsTestSuite struct {
 }
 
 func (suite *LogResultsTestSuite) TestLogEntry_ToGigabytes() {
-	got := &LogEntry{
+	got := &LogResults{
 		BytesSent: 1024 * 1024 * 1024, // 1GB
 	}
-	suite.Equal(1.0, got.ToGigabytes())
+	suite.Equal(1.0, got.BytesSentInGigabytes())
 }
 
 func TestLogResultsTestSuite(t *testing.T) {
