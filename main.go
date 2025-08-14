@@ -4,6 +4,8 @@ import (
 	"flag"
 	"fmt"
 
+	"github.com/solthoth/nginx-log-parser/internal/analyzer"
+	"github.com/solthoth/nginx-log-parser/internal/parser"
 	"github.com/solthoth/nginx-log-parser/internal/reader"
 )
 
@@ -22,7 +24,19 @@ func main() {
 	}
 
 	// Process the extracted information based on requirements
-	for _, line := range data {
-		fmt.Println("Log entry:", line)
+	parser := parser.NewStringParser(data)
+	entries, err := parser.Parse()
+	if err != nil {
+		fmt.Println("Error parsing log data:", err)
+		return
+	}
+
+	logAnalyzer := analyzer.NewAnalyzer(entries)
+	logResults := logAnalyzer.GetResults()
+	bytesSent := logResults.BytesSentInGigabytes()
+	fmt.Printf("Log analysis results:\nSuccess status codes: %d\nClient error status codes: %d\nServer error status codes: %d\nBytes sent: %.0f GB\n",
+		logResults.Success, logResults.ClientErrors, logResults.ServerErrors, bytesSent)
+	for key, value := range logResults.Requests {
+		fmt.Printf("Request: %s, Count: %d\n", key, value)
 	}
 }
